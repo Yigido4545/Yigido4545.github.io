@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#080808"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="#facc15" stroke-width="12"/>
+  <text x="256" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="125" font-weight="900" fill="#facc15">TWLE</text>
+  <text x="256" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="37" font-weight="bold" letter-spacing="8" fill="white">ULTRA</text>
+</svg>
