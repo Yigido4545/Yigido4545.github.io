@@ -1,32 +1,42 @@
-const CACHE_NAME = "twle-ultra-v1";
+const C = "twle-v15";
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(["/", "/manifest.json"])
-    )
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches.open(C)
+      .then(c => c.addAll(["./", "./index.html"]))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-      )
-    )
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(k => k.startsWith("twle") && k !== C)
+          .map(k => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+self.addEventListener("fetch", e => {
+  const r = e.request;
 
-  event.respondWith(
-    fetch(event.request).catch(() =>
-      caches.match(event.request)
+  if (r.method !== "GET" ||
+      new URL(r.url).origin !== self.location.origin) return;
+
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(
+          caches.open(C).then(cache => cache.put(r, copy))
+        );
+      }
+      return res;
+    }).catch(() =>
+      caches.match(r, { ignoreSearch: true })
+        .then(m => m || caches.match("./index.html"))
     )
   );
 });
