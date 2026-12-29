@@ -1,42 +1,30 @@
-const C = "twle-v17";
 
-self.addEventListener("install", e => {
-  e.waitUntil(
-    caches.open(C)
-      .then(c => c.addAll(["./", "./index.html"]))
-      .then(() => self.skipWaiting())
-  );
+const C = "twle-v18";
+
+self.addEventListener("install", event => {
+  event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener("activate", e => {
-  e.waitUntil(
+self.addEventListener("activate", event => {
+  event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => k.startsWith("twle") && k !== C)
-          .map(k => caches.delete(k))
+        keys.filter(key => key.startsWith("twle"))
+          .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", e => {
-  const r = e.request;
+self.addEventListener("fetch", event => {
+  const request = event.request;
 
-  if (r.method !== "GET" ||
-      new URL(r.url).origin !== self.location.origin) return;
+  if (
+    request.method !== "GET" ||
+    new URL(request.url).origin !== self.location.origin
+  ) return;
 
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res.ok) {
-        const copy = res.clone();
-        e.waitUntil(
-          caches.open(C).then(cache => cache.put(r, copy))
-        );
-      }
-      return res;
-    }).catch(() =>
-      caches.match(r, { ignoreSearch: true })
-        .then(m => m || caches.match("./index.html"))
-    )
-  );
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request));
+  }
 });
